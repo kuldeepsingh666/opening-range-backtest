@@ -5,13 +5,26 @@
 <title>Opening-range backtest</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="A published Nasdaq futures strategy, rebuilt from its code and tested past the end of its own backtest. Change the costs, the period and the position size, or test your own trades.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="canonical" href="https://opening-range-backtest.space.fast/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="The backtest held up. Then the strategy lost money.">
+<meta property="og:description" content="I rebuilt a published Nasdaq futures strategy from its code and tested what its result is worth. A data science project by Kuldeep Singh.">
+<meta property="og:url" content="https://opening-range-backtest.space.fast/">
+<meta property="og:image" content="https://raw.githubusercontent.com/kuldeepsingh666/opening-range-backtest/main/docs/share.png">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500&amp;display=swap">
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<header class="top">
+  <nav aria-label="Project">
+    <a class="who" href="https://kuldeepsingh666.github.io/portfolio/">Kuldeep Singh</a>
+    <a href="https://github.com/kuldeepsingh666/opening-range-backtest/blob/main/analysis.ipynb">Notebook</a>
+    <a href="https://github.com/kuldeepsingh666/opening-range-backtest">Code</a>
+  </nav>
+</header>
 <main>
 <section class="band first">
   <div class="intro">
@@ -70,6 +83,24 @@
     </figure>
   </div>
   <p class="note">This shows how much depends on which trades happened to come up. It can't show whether the rules were chosen because they fit the past, which is why the months after the published test matter.</p>
+</section>
+
+<section class="band pale" aria-labelledby="wait-title">
+  <h2 id="wait-title">Has it stopped working?</h2>
+  <div class="two">
+    <div>
+      <p>After the published test, the next 66 trades lost $7,439 with costs. That looks bad, but it proves little. Draw 66 trades at random from the published test and about 11% of the time they do this badly or worse.</p>
+      <p>Suppose the edge really did vanish that day. The chart shows the chance that a standard test would notice as trades add up. It takes about 700 trades to reach 80%, and the strategy makes about 161 a year. That's more than four years.</p>
+      <p class="note">One-sided test at 5%, with costs as published. It takes the published average as exact, so the real wait is longer.</p>
+    </div>
+    <figure>
+      <figcaption class="short">Chance of noticing that the edge is gone</figcaption>
+      <div class="plot">
+        <svg id="wait-chart" role="img" aria-label="Line chart: the chance of noticing rises from 19% after 66 trades to 80% after 707 trades" tabindex="0"></svg>
+        <div class="tip" id="wait-tip" hidden></div>
+      </div>
+    </figure>
+  </div>
 </section>
 
 <section class="band" aria-labelledby="own-title">
@@ -138,6 +169,19 @@
       <p>Yes for the falls, and not clearly for the return. With each trade risking the same dollars, the worst fall from January 2021 to May 2026 drops from $26,700 to $18,619, open trades included. The profit drops from $180,870 to $155,234. The better return for the risk could still be chance (p = 0.16).</p>
     </div>
   </div>
+</section>
+
+<section class="band dark" aria-labelledby="how-title">
+  <h2 id="how-title">How I tested it</h2>
+  <ol class="steps">
+    <li><b>Rebuild.</b> I ported the published code to Python, line by line, with the order rules of the program it was written for.</li>
+    <li><b>Compare.</b> I ran it over the same dates and set its figures beside the published ones.</li>
+    <li><b>Resample.</b> I redrew the trades at random to see how far the average and the worst fall can move by chance.</li>
+    <li><b>Hold out.</b> I ran it on the months after the report, which nobody could have fitted the rules to.</li>
+    <li><b>Size.</b> I tested position sizing with a plan fixed before I saw any result.</li>
+  </ol>
+  <p>The <a href="https://github.com/kuldeepsingh666/opening-range-backtest/blob/main/analysis.ipynb">notebook</a> walks through the analysis, and the <a href="https://github.com/kuldeepsingh666/opening-range-backtest/tree/main/reports">reports</a> hold every table.</p>
+  <p class="note">Python, pandas, NumPy, SciPy and Matplotlib for the analysis. Plain JavaScript for this page. The tests hold both to the same figures.</p>
 </section>
 
 <section class="band" aria-labelledby="year-title">

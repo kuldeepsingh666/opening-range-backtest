@@ -1,5 +1,5 @@
-import { drawBars, drawLine, dollars } from "./charts.js";
-import { netResults, random, readTrades, resample, runningTotal, runsFor, summary } from "./stats.js";
+import { drawBars, drawChance, drawLine, dollars } from "./charts.js";
+import { chanceToNotice, netResults, random, readTrades, resample, runningTotal, runsFor, spread, summary, tradesToNotice } from "./stats.js";
 
 const $ = (id) => document.getElementById(id);
 const COSTS = {
@@ -110,6 +110,16 @@ function showStrategy(data) {
   showLuck("", net);
 }
 
+/** How long it takes to know: always the published trades with the published costs, whatever is chosen above. */
+function showWait(data) {
+  const net = netResults(data.trades.slice(0, data.published_trades), COSTS.usual);
+  const edge = summary(net).average, sd = spread(net);
+  const chance = (trades) => chanceToNotice(edge, sd, trades);
+  const soFar = data.trades.length - data.published_trades, needed = Math.round(tradesToNotice(edge, sd));
+  const mark = (trades, name) => [trades, `${name}: ${Math.round(100 * chance(trades))}%`];
+  draw("wait", () => drawChance($("wait-chart"), $("wait-tip"), { chance, most: 1200, marks: [mark(soFar, `So far, ${soFar} trades`), mark(needed, `${needed} trades`)] }));
+}
+
 function showYears(trades, net) {
   const years = Map.groupBy ? Map.groupBy(net.keys(), (i) => trades[i][0].slice(0, 4)) : groupYears(trades);
   $("years").tBodies[0].replaceChildren(...[...years].map(([year, rows]) => {
@@ -182,6 +192,7 @@ try {
   const data = await response.json();
   $("controls").addEventListener("change", () => showStrategy(data));
   showStrategy(data);
+  showWait(data);
 } catch {
   $("costs-note").textContent = "The results couldn't be loaded. Reload the page to try again.";
   $("costs-note").classList.add("wrong");

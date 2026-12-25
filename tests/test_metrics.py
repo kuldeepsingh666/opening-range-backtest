@@ -2,9 +2,10 @@ from __future__ import annotations
 
 import numpy as np
 import pandas as pd
+import pytest
 
 from ivb import metrics as M
-from ivb.robustness import binom_ci
+from ivb.robustness import binom_ci, chance_to_notice, trades_to_notice
 
 
 def test_adjusted_profit_matches_pdf_arithmetic():
@@ -36,3 +37,11 @@ def test_drawdown_with_capital():
 
 def test_months_between():
     assert M.months_between("2021-01-01", "2026-04-16") == 64
+
+
+def test_trades_needed_and_chance_to_notice_agree():
+    n = trades_to_notice(177.73, 1900.92)
+    assert n == pytest.approx(707, abs=1)
+    assert chance_to_notice(177.73, 1900.92, n) == pytest.approx(0.8)
+    assert chance_to_notice(177.73, 1900.92, 66) == pytest.approx(0.188, abs=0.001)
+    assert chance_to_notice(177.73, 1900.92, 0) == pytest.approx(0.05)

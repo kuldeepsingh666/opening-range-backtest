@@ -17,3 +17,4 @@ reports/trades_*.csv
 .ruff_cache/
 *.egg-info/
 node_modules/
+.ipynb_checkpoints/

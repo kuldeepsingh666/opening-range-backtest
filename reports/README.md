@@ -1,7 +1,7 @@
 # Findings in full
 
 The sources and the data are described in [report 01](01_reproduction.md). "The PDF" and "the video" are the published
-validation report and its companion video.
+validation report and its companion video. The trades are simulated, and nothing here is advice.
 
 ## The verdict
 

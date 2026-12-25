@@ -93,6 +93,34 @@ export function resample(net, { runs = 10000, seed = 7 } = {}) {
   };
 }
 
+/** Standard deviation, with n - 1 as numpy's ddof=1. */
+export function spread(net) {
+  const mean = net.reduce((a, b) => a + b, 0) / net.length;
+  return Math.sqrt(net.reduce((a, x) => a + (x - mean) ** 2, 0) / (net.length - 1));
+}
+
+/** Share of a normal distribution below z (Abramowitz and Stegun 7.1.26, right to about 1e-7). */
+export function below(z) {
+  const x = Math.abs(z) / Math.SQRT2, t = 1 / (1 + 0.3275911 * x);
+  const tail = ((((1.061405429 * t - 1.453152027) * t + 1.421413741) * t - 0.284496736) * t + 0.254829592) * t * Math.exp(-x * x) / 2;
+  return z < 0 ? tail : 1 - tail;
+}
+
+const Z95 = 1.6448536, Z80 = 0.8416212;
+
+/**
+ * If an average result of `edge` a trade has gone to zero, the chance that a one-sided 5% test on this many new
+ * trades notices. It takes `edge` as known exactly, so the real chance is lower.
+ */
+export function chanceToNotice(edge, sd, trades) {
+  return below((edge * Math.sqrt(trades)) / sd - Z95);
+}
+
+/** New trades needed before that chance reaches 80%. */
+export function tradesToNotice(edge, sd) {
+  return (((Z95 + Z80) * sd) / edge) ** 2;
+}
+
 /** Counts in equal steps between the 0.1% and 99.9% points; the outermost steps take what lies beyond. */
 export function histogram(sorted, steps = 40) {
   const from = quantile(sorted, 0.001), to = quantile(sorted, 0.999);

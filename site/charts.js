@@ -101,6 +101,39 @@ export function drawLine(svg, tip, { totals, labels, split, splitLabel }) {
   hover(svg, points.length, (px) => ((px - box.left) / (box.right - box.left)) * (points.length - 1), show);
 }
 
+/** A curve of chances from 0 to 1 over a number of trades. `marks` are [trades, label] points on it. */
+export function drawChance(svg, tip, { chance, most, marks }) {
+  const { width, height } = size(svg);
+  svg.replaceChildren();
+  svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
+  const box = { left: 44, right: width - 12, top: 14, bottom: height - 28 };
+  const x = (n) => box.left + ((box.right - box.left) * n) / most;
+  const y = (p) => box.bottom - (box.bottom - box.top) * p;
+  for (const p of [0, 0.25, 0.5, 0.75, 1]) {
+    add(svg, "line", { x1: box.left, x2: box.right, y1: y(p), y2: y(p), class: p ? "grid" : "zero" });
+    add(svg, "text", { x: box.left - 8, y: y(p) + 4, "text-anchor": "end" }, `${100 * p}%`);
+  }
+  for (const n of ticks(0, most, 4)) {
+    const end = n > most * 0.95;
+    add(svg, "text", { x: x(n), y: height - 8, "text-anchor": end ? "end" : n ? "middle" : "start" }, n ? n.toLocaleString("en-US") : "0 trades");
+  }
+  const steps = Array.from({ length: 121 }, (_, i) => (most * i) / 120);
+  add(svg, "path", { d: steps.map((n, i) => `${i ? "L" : "M"}${x(n).toFixed(1)} ${y(chance(n)).toFixed(1)}`).join(""), class: "line" });
+  for (const [n, label] of marks) {
+    add(svg, "circle", { cx: x(n), cy: y(chance(n)), r: 5, class: "dot hot" });
+    add(svg, "text", { x: x(n) + 10, y: y(chance(n)) + 18, class: "strong" }, label);
+  }
+  const dot = add(svg, "circle", { r: 5, class: "dot", visibility: "hidden" });
+  hover(svg, most + 1, (px) => ((px - box.left) / (box.right - box.left)) * most, (n) => {
+    dot.setAttribute("visibility", n === null ? "hidden" : "visible");
+    tip.hidden = n === null;
+    if (n === null) return;
+    dot.setAttribute("cx", x(n));
+    dot.setAttribute("cy", y(chance(n)));
+    place(tip, svg, x(n), y(chance(n)), `${Math.round(100 * chance(n))}%`, `After ${n.toLocaleString("en-US")} trades`);
+  });
+}
+
 /** Bars of how often each value came up. `marks` are [value, label] lines; bars left of `below` are accented. */
 export function drawBars(svg, tip, { bars, runs, marks, below = -Infinity, unit }) {
   const { width, height } = size(svg);

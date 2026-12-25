@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
-import { histogram, netResults, quantile, readTrades, resample, runningTotal, runsFor, summary, worstFall } from "../../site/stats.js";
+import { below, chanceToNotice, histogram, netResults, quantile, readTrades, resample, runningTotal, runsFor, spread, summary, tradesToNotice, worstFall } from "../../site/stats.js";
 import { ticks } from "../../site/charts.js";
 
 const data = JSON.parse(readFileSync(new URL("../../site/data/results.json", import.meta.url)));
@@ -118,4 +118,14 @@ test("the published file holds no prices or days", () => {
     assert.match(row[0], /^20\d\d-\d\d$/);
     assert.ok(row[3] < 100);
   }
+});
+
+test("the wait for proof matches the Python code and the notebook", () => {
+  const net = netResults(published, { commission: 4.5, slippage: 5 });
+  const edge = summary(net).average, sd = spread(net);
+  near(sd, 1900.92, 0.01);
+  near(tradesToNotice(edge, sd), 707.3, 0.1);
+  near(chanceToNotice(edge, sd, 66), 0.188, 0.001);
+  near(chanceToNotice(edge, sd, tradesToNotice(edge, sd)), 0.8, 1e-5);
+  near(below(1.959964), 0.975, 1e-6);
 });

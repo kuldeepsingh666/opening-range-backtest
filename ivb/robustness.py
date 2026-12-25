@@ -10,6 +10,8 @@
 
 from __future__ import annotations
 
+from statistics import NormalDist
+
 import numpy as np
 import pandas as pd
 
@@ -103,6 +105,21 @@ def binom_ci(k: int, n: int, z: float = 1.96) -> tuple[float, float]:
     p = k / n
     se = np.sqrt(p * (1 - p) / n)
     return p - z * se, p + z * se
+
+
+def chance_to_notice(edge: float, sd: float, n_trades: float, alpha: float = 0.05) -> float:
+    """Chance that a one-sided test on ``n_trades`` new trades notices that an average of ``edge`` has gone to zero.
+
+    Normal approximation. It takes ``edge`` as known exactly, so the real chance is lower.
+    """
+    z = NormalDist()
+    return z.cdf(edge * np.sqrt(n_trades) / sd - z.inv_cdf(1 - alpha))
+
+
+def trades_to_notice(edge: float, sd: float, power: float = 0.8, alpha: float = 0.05) -> float:
+    """New trades needed before ``chance_to_notice`` reaches ``power``."""
+    z = NormalDist()
+    return ((z.inv_cdf(1 - alpha) + z.inv_cdf(power)) * sd / edge) ** 2
 
 
 def windows(pt: pd.DataFrame, start, end, months: int = 12, n_boot: int = 5000, seed: int = 8) -> pd.DataFrame:
