@@ -1,0 +1,32 @@
+[project]
+name = "opening-range-backtest"
+version = "1.0.0"
+description = "A published opening-range strategy, rebuilt from its code and tested past the end of its own backtest"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = ["numpy>=2.1", "pandas>=2.2"]
+
+[project.optional-dependencies]
+reports = ["matplotlib>=3.10", "pyarrow>=17"]
+data = ["databento>=0.86", "pyarrow>=17"]
+dev = ["pytest>=8.3", "ruff>=0.8"]
+
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+packages = ["ivb"]
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 130
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["B007", "B008", "E741"]   # B008: Params() is frozen, so it is safe as a default. E741: o, h, l, c are the usual names for open, high, low and close

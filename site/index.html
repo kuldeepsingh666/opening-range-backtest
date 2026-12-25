@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Opening-range backtest</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A published Nasdaq futures strategy, rebuilt from its code and tested past the end of its own backtest. Change the costs, the period and the position size, or test your own trades.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; worker-src 'self'; connect-src 'self'; style-src 'self' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&amp;family=Space+Grotesk:wght@500&amp;display=swap">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main>
+<section class="band first">
+  <div class="intro">
+    <h1>The backtest held up. Then the strategy lost money.</h1>
+    <p>This is a published day-trading strategy for Nasdaq futures. I rebuilt it from its code and ran it on more than five years of prices, including nearly five months after its own backtest ended.</p>
+  </div>
+  <div class="picture">
+    <figure>
+      <figcaption>Running total for one contract, trade by trade</figcaption>
+      <div class="plot tall">
+        <svg id="total-chart" role="img" aria-label="Line chart of the running total" tabindex="0"></svg>
+        <div class="tip" id="total-tip" hidden></div>
+      </div>
+    </figure>
+  </div>
+  <form class="controls" id="controls">
+    <fieldset>
+      <legend>Trades</legend>
+      <label><input type="radio" name="period" id="period-all" value="all" checked><span>All</span></label>
+      <label><input type="radio" name="period" id="period-published" value="published"><span>Published test</span></label>
+      <label><input type="radio" name="period" id="period-after" value="after"><span>After it</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Trading costs</legend>
+      <label><input type="radio" name="costs" id="costs-none" value="none"><span>None</span></label>
+      <label><input type="radio" name="costs" id="costs-usual" value="usual" checked><span>As published</span></label>
+      <label><input type="radio" name="costs" id="costs-high" value="high"><span>Worse fills</span></label>
+    </fieldset>
+    <fieldset>
+      <legend>Position size</legend>
+      <label><input type="radio" name="size" id="size-fixed" value="fixed" checked><span>One contract</span></label>
+      <label><input type="radio" name="size" id="size-risk" value="risk"><span>Equal risk</span></label>
+    </fieldset>
+  </form>
+  <dl class="figures" id="figures" aria-live="polite"></dl>
+  <p class="note" id="costs-note"></p>
+</section>
+
+<section class="band dark" aria-labelledby="luck-title">
+  <h2 id="luck-title">Could it be luck?</h2>
+  <p>The page draws the trades you chose above again at random, 10,000 times. Each run gives one average trade and one worst fall.</p>
+  <div class="two">
+    <figure>
+      <figcaption id="average-text">Working it out.</figcaption>
+      <div class="plot">
+        <svg id="average-chart" role="img" aria-label="Histogram of the average trade over the random runs" tabindex="0"></svg>
+        <div class="tip" id="average-tip" hidden></div>
+      </div>
+    </figure>
+    <figure>
+      <figcaption id="fall-text">Working it out.</figcaption>
+      <div class="plot">
+        <svg id="fall-chart" role="img" aria-label="Histogram of the worst fall over the random runs" tabindex="0"></svg>
+        <div class="tip" id="fall-tip" hidden></div>
+      </div>
+    </figure>
+  </div>
+  <p class="note">This shows how much depends on which trades happened to come up. It can't show whether the rules were chosen because they fit the past, which is why the months after the published test matter.</p>
+</section>
+
+<section class="band" aria-labelledby="own-title">
+  <h2 id="own-title">Test your own trades</h2>
+  <p>Choose a CSV file with one trade per line and a column named <code>pnl</code>. It's read in your browser and isn't sent anywhere.</p>
+  <div class="buttons">
+    <label class="button"><input type="file" id="own-file" accept=".csv,.txt,text/csv"><span>Choose a file</span></label>
+    <button type="button" class="button plain" id="own-example">Use 200 random trades</button>
+  </div>
+  <p id="own-message" role="status"></p>
+  <div id="own-result" hidden>
+    <dl class="figures" id="own-figures"></dl>
+    <figure>
+      <figcaption>Running total, trade by trade</figcaption>
+      <div class="plot">
+        <svg id="own-total-chart" role="img" aria-label="Line chart of the running total of your trades" tabindex="0"></svg>
+        <div class="tip" id="own-total-tip" hidden></div>
+      </div>
+    </figure>
+    <div class="two">
+      <figure>
+        <figcaption id="own-average-text"></figcaption>
+        <div class="plot">
+          <svg id="own-average-chart" role="img" aria-label="Histogram of the average of your trades over the random runs" tabindex="0"></svg>
+          <div class="tip" id="own-average-tip" hidden></div>
+        </div>
+      </figure>
+      <figure>
+        <figcaption id="own-fall-text"></figcaption>
+        <div class="plot">
+          <svg id="own-fall-chart" role="img" aria-label="Histogram of the worst fall of your trades over the random runs" tabindex="0"></svg>
+          <div class="tip" id="own-fall-tip" hidden></div>
+        </div>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section class="band pale">
+  <div class="two">
+    <div>
+      <h2>How close the copy is</h2>
+      <p>January 2021 to 15 April 2026, one contract, no costs. The largest win and loss match to the dollar.</p>
+      <table>
+        <thead><tr><th></th><th>Published</th><th>This copy</th></tr></thead>
+        <tbody>
+          <tr><th>Net result</th><td>$165,715</td><td>$166,590</td></tr>
+          <tr><th>Trades</th><td>823</td><td>852</td></tr>
+          <tr><th>Winners</th><td>58.3%</td><td>58.0%</td></tr>
+          <tr><th>Won per $1 lost</th><td>$1.31</td><td>$1.29</td></tr>
+          <tr><th>Largest win</th><td>$9,825</td><td>$9,825</td></tr>
+          <tr><th>Largest loss</th><td>&minus;$8,525</td><td>&minus;$8,525</td></tr>
+          <tr><th>Worst fall, open trades included</th><td>$25,295</td><td>$26,700</td></tr>
+        </tbody>
+      </table>
+      <p>The extra trades come from one filter. It compares buying and selling volume tick by tick, and I had to estimate that from one-minute prices.</p>
+    </div>
+    <div>
+      <h2>How the strategy trades</h2>
+      <ol>
+        <li>It notes the highest and lowest price of the first 30 minutes of the New York session.</li>
+        <li>It buys when a five-minute bar closes above that range on net buying.</li>
+        <li>It sells at the bottom of the range for a loss, or the same distance above its entry for a gain. Whatever is still open is closed at 3 PM in New York.</li>
+      </ol>
+      <h2>Does sizing by risk help?</h2>
+      <p>Yes for the falls, and not clearly for the return. With each trade risking the same dollars, the worst fall from January 2021 to May 2026 drops from $26,700 to $18,619, open trades included. The profit drops from $180,870 to $155,234. The better return for the risk could still be chance (p = 0.16).</p>
+    </div>
+  </div>
+</section>
+
+<section class="band" aria-labelledby="year-title">
+  <h2 id="year-title">Year by year</h2>
+  <p>With the costs and position size chosen above.</p>
+  <table id="years"><thead><tr><th>Year</th><th>Trades</th><th>Winners</th><th>Net result</th></tr></thead><tbody></tbody></table>
+  <h2>Limits</h2>
+  <ul>
+    <li>These are simulated trades on past prices. Nobody traded them, and this isn't advice.</li>
+    <li>The months after the published test hold only 66 trades. That's too few to say that the strategy has stopped working.</li>
+    <li>The sample is five and a half years of a mostly rising market, and the strategy only buys.</li>
+    <li>The market data is licensed, so this page holds each trade's month and result but no prices.</li>
+  </ul>
+</section>
+</main>
+<noscript><p class="band">This page needs JavaScript to draw its charts.</p></noscript>
+</body>
+</html>
