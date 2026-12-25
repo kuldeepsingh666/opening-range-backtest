@@ -1,7 +1,10 @@
 name: Publish the page
 
-# Started by hand, because GitHub Pages has to be turned on for the repository first.
+# Needs GitHub Pages turned on, with "GitHub Actions" as the source.
 on:
+  push:
+    branches: [main]
+    paths: ["site/**", ".github/workflows/pages.yml"]
   workflow_dispatch:
 
 permissions:
@@ -14,6 +17,7 @@ concurrency:
 
 jobs:
   publish:
+    if: github.event_name == 'workflow_dispatch' || github.event.repository.has_pages
     runs-on: ubuntu-latest
     environment:
       name: github-pages

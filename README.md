@@ -4,9 +4,9 @@
 
 Someone published a day-trading strategy for Nasdaq futures with a report that says it made $165,715 on past prices. I rebuilt it from its code, checked the claim, and tested what the claim is worth.
 
-**[Open the live page](https://opening-range-backtest.space.fast/)** · **[Read the notebook](analysis.ipynb)** · [Reports](reports/README.md)
+**[Open the live page](https://kuldeepsingh666.github.io/opening-range-backtest/)** · **[Read the notebook](analysis.ipynb)** · [Reports](reports/README.md)
 
-[![The live page: the running total climbs through the published test, then falls](docs/share.png)](https://opening-range-backtest.space.fast/)
+[![The live page: the running total climbs through the published test, then falls](site/share.png)](https://kuldeepsingh666.github.io/opening-range-backtest/)
 
 ## What I found
 
@@ -84,7 +84,7 @@ The export keeps each trade's month, result, number of slipped fills and relativ
 | `analysis.ipynb` | The analysis, start to finish |
 | `ivb/` | Engine, metrics, statistics, sizing and the made-up prices |
 | `reports/` | Findings, reports and figures |
-| `site/` | The live page. Any static host can serve it |
+| `site/` | The live page. GitHub Pages publishes it on every change to `main` |
 | `tests/` | Python tests, and JavaScript tests in `tests/js/` |
 
 ## Limits
